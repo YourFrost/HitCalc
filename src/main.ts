@@ -87,17 +87,19 @@ function draw(): void {
   const W = cv.width;
   const ext = Math.max(sc.targetRadiusM * 3, ...shots.map((s) => Math.max(Math.abs(s.vert), Math.abs(s.horiz)) * 1.2));
   const px = (m: number): number => (m / ext) * (W / 2);
+  const cs = getComputedStyle(document.documentElement);
+  const tok = (n: string): string => cs.getPropertyValue(n).trim();
   g.clearRect(0, 0, W, W);
-  g.strokeStyle = "#2c353d"; g.fillStyle = "#2c353d";
+  g.strokeStyle = tok("--cv-grid");
   g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, W); g.moveTo(0, W / 2); g.lineTo(W, W / 2); g.stroke();
-  g.fillStyle = "#e4e9ee"; g.globalAlpha = 0.85;
+  g.fillStyle = tok("--cv-target"); g.globalAlpha = 0.9;
   g.beginPath(); g.arc(W / 2, W / 2, px(sc.targetRadiusM), 0, 2 * Math.PI); g.fill(); g.globalAlpha = 1;
-  g.strokeStyle = "#12161a"; g.beginPath(); g.moveTo(W / 2 - 12, W / 2); g.lineTo(W / 2 + 12, W / 2); g.moveTo(W / 2, W / 2 - 12); g.lineTo(W / 2, W / 2 + 12); g.stroke();
+  g.strokeStyle = tok("--cv-cross"); g.beginPath(); g.moveTo(W / 2 - 12, W / 2); g.lineTo(W / 2 + 12, W / 2); g.moveTo(W / 2, W / 2 - 12); g.lineTo(W / 2, W / 2 + 12); g.stroke();
   shots.forEach((s, i) => {
     const x = W / 2 + px(s.horiz), y = W / 2 - px(s.vert);
-    g.fillStyle = s.hit ? "#5ec27a" : "#e0605a";
+    g.fillStyle = s.hit ? tok("--ok") : tok("--bad");
     g.beginPath(); g.arc(x, y, 6, 0, 2 * Math.PI); g.fill();
-    g.fillStyle = "#e4e9ee"; g.fillText(String(i + 1), x + 9, y - 6);
+    g.fillStyle = tok("--fg"); g.fillText(String(i + 1), x + 9, y - 6);
   });
 }
 
@@ -170,3 +172,4 @@ document.getElementById("diff")!.addEventListener("change", (e) => { difficulty 
 document.getElementById("assist")!.addEventListener("change", (e) => { assist = (e.target as HTMLInputElement).checked; showSolution(); });
 document.getElementById("new")!.addEventListener("click", () => { seed = Math.floor(Math.random() * 100000); newScenario(); });
 newScenario();
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
