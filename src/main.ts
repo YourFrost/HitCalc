@@ -2,6 +2,7 @@ import "./style.css";
 import { breakdown, shoot, solve, zeroAngle, STANDARD_CONDITIONS, type Conditions } from "./ballistics/solver";
 import { MOA_RAD, ms2kmh, radToUnit, unitToRad, type AngleUnit } from "./ballistics/units";
 import { Rng } from "./game/rng";
+import { manualHtml } from "./ui/manual";
 import { conditionsFromReadings, makeScenario, type Difficulty, type Scenario } from "./game/scenario";
 
 interface Shot { dialElev: number; dialWind: number; vert: number; horiz: number; hit: boolean }
@@ -60,14 +61,7 @@ function sheet(): string {
     <dt>Cap de tir</dt><dd>${q.azimuthDeg}°</dd>
     <dt>Cible</dt><dd>⌀ ${fmt(sc.targetRadiusM * 200, 0)} cm</dd></dl></section>
   <section><h2>Table balistique</h2>${dopeCard()}</section>
-  <section><h2>Manuel</h2>
-  <details><summary>Corrections à appliquer à la table</summary><ul>
-    <li><b>Densité de l'air</b> : la chute varie à peu près avec ρ / 1,225. Air chaud, altitude et humidité → moins de chute. Une vitesse initiale différente (température de la poudre) joue aussi.</li>
-    <li><b>Angle de site</b> : la composante utile de la gravité est multipliée par cos(angle) ; corrigez environ élévation × cos(angle).</li>
-    <li><b>Vent</b> : seule la composante perpendiculaire compte, vent × sin(angle depuis 12 h). Heure h → angle = 30° × h. Dérive ≈ composante × (temps de vol − distance / V₀).</li>
-    <li><b>Sens</b> : vent qui vient de la droite → balle à gauche → corriger vers la droite.</li>
-    <li><b>Coriolis</b> et <b>dérive gyroscopique</b> : petits à moyenne distance, mais pas négligeables au‑delà de ~1000 m.</li>
-    <li>Table de décalage vent : dérive pour 10 km/h à 90°, à proportion de la vitesse du vent mesurée.</li></ul></details></section>`;
+`;
 }
 
 function controls(): string {
@@ -166,8 +160,17 @@ function newScenario(): void {
 app.innerHTML = `<header><h1>HITCALC</h1>
   <label>Niveau <select id="diff"><option value="1">1 · À plat, vent de côté</option><option value="2">2 · Atmosphère &amp; vent complet</option><option value="3">3 · Site, Coriolis, longue distance</option></select></label>
   <label><input type="checkbox" id="assist"> Mode assisté (affiche la solution)</label>
-  <button id="new">Nouveau scénario</button><span class="mut" id="seed"></span></header>
-  <main><div id="left"></div><div id="right"></div></main>`;
+  <button id="new">Nouveau scénario</button><button id="man">Manuel</button><span class="mut" id="seed"></span></header>
+  <main id="game"><div id="left"></div><div id="right"></div></main><div id="manual" hidden></div>`;
+document.getElementById("manual")!.innerHTML = manualHtml();
+const manBtn = document.getElementById("man") as HTMLButtonElement;
+manBtn.addEventListener("click", () => {
+  const showManual = document.getElementById("manual")!.hidden;
+  document.getElementById("manual")!.hidden = !showManual;
+  document.getElementById("game")!.hidden = showManual;
+  manBtn.textContent = showManual ? "Retour au jeu" : "Manuel";
+  window.scrollTo(0, 0);
+});
 document.getElementById("diff")!.addEventListener("change", (e) => { difficulty = Number((e.target as HTMLSelectElement).value) as Difficulty; seed++; newScenario(); });
 document.getElementById("assist")!.addEventListener("change", (e) => { assist = (e.target as HTMLInputElement).checked; showSolution(); });
 document.getElementById("new")!.addEventListener("click", () => { seed = Math.floor(Math.random() * 100000); newScenario(); });

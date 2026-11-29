@@ -25,3 +25,9 @@ section,dl,table{min-width:0} section{overflow-x:auto}
 .hit { color:var(--ok); } .miss { color:var(--bad); } .mut { color:var(--mut); }
 details summary { cursor:pointer; color:var(--acc); } details p, details li { color:var(--fg); }
 code { background:var(--field); padding:1px 4px; border-radius:3px; }
+
+.manual { max-width:780px; margin:0 auto; padding-block:16px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+.manual h1 { font-size:22px; margin:8px 0; } .manual h2 { font-size:15px; color:var(--acc); margin:26px 0 8px; } .manual h3 { font-size:13px; margin:16px 0 6px; }
+.manual .lead { font-size:15px; color:var(--mut); } .manual p, .manual li { max-width:68ch; }
+.manual table { display:block; overflow-x:auto; margin:8px 0; } .manual td, .manual th { text-align:left; vertical-align:top; padding:4px 8px; }
+.manual ul, .manual ol { padding-left:20px; }
